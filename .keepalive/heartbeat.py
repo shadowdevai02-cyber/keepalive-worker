@@ -25,6 +25,8 @@ def signed_post(path, payload):
     except urllib.error.HTTPError as e:
         detail = e.read(500).decode("utf-8", "replace")
         print(f"Dashboard call {path} failed: HTTP {e.code}: {detail}", file=sys.stderr)
+        if e.code == 401 and detail.strip() == "Unauthorized":
+            print("Hint: KEEPALIVE_API_URL looks like a preview/protected URL. In KeepAlive -> GitHub Integration, set Dashboard URL to your published app URL and click Redeploy worker.", file=sys.stderr)
         raise SystemExit(1)
 
 
