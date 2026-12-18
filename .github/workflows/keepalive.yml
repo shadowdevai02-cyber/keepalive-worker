@@ -1,0 +1,27 @@
+name: KeepAlive Heartbeat
+on:
+  schedule:
+    - cron: "13,43 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: keepalive
+  cancel-in-progress: false
+jobs:
+  heartbeat:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Run heartbeat
+        env:
+          KEEPALIVE_API_URL: ${{ secrets.KEEPALIVE_API_URL }}
+          KEEPALIVE_USER_ID: ${{ secrets.KEEPALIVE_USER_ID }}
+          KEEPALIVE_TOKEN: ${{ secrets.KEEPALIVE_TOKEN }}
+          TRIGGER: ${{ github.event_name == 'schedule' && 'scheduled' || 'manual' }}
+          RUN_ID: ${{ github.run_id }}
+        run: python .keepalive/heartbeat.py
